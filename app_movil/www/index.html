@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -9,113 +9,172 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- ===== Cabecera ===== -->
   <header class="topbar">
     <div class="brand">
-      <span class="logo">◭</span>
-      <div>
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+      </span>
+      <div class="brand-txt">
         <h1>PrediCusco <span>AI</span></h1>
-        <p>Transformer on-device · Siniestros viales Cusco</p>
+        <p>Asistente vial · Cusco</p>
       </div>
     </div>
-    <div id="gpsChip" class="chip chip-off">
-      <span class="dot"></span><span id="gpsText">GPS off</span>
-    </div>
+    <button id="themeToggle" class="icon-btn" aria-label="Cambiar tema" title="Cambiar tema claro/oscuro">
+      <svg class="ic-moon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      <svg class="ic-sun" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
   </header>
 
+  <!-- ===== Aviso de estado (permisos / GPS / conexión) ===== -->
+  <div id="statusBanner" class="banner hidden" role="status">
+    <span id="statusText"></span>
+    <button id="btnRetryGps" class="banner-btn hidden">Reintentar</button>
+  </div>
+
   <main>
-    <section class="card map-card">
-      <div id="map"></div>
-      <button id="btnUbicar" class="fab" title="Centrar en mi ubicación">📍</button>
+    <!-- ===== Reloj en vivo ===== -->
+    <section class="card clock-card">
+      <div class="clock-main">
+        <span id="clockTime" class="clock-time">--:--</span>
+        <span id="clockDay" class="clock-day">—</span>
+      </div>
+      <div class="clock-sub">
+        <span id="clockDate" class="muted">—</span>
+        <span id="gpsChip" class="chip chip-off"><span class="dot"></span><span id="gpsText">GPS…</span></span>
+      </div>
     </section>
 
-    <section id="nearestBox" class="card nearest hidden">
-      <div>
-        <p class="muted">Sector más cercano a tu ubicación</p>
-        <p id="nearestName" class="nearest-name">—</p>
-      </div>
-      <div class="nearest-dist"><span id="nearestDist">—</span></div>
-    </section>
-
-    <section class="card">
-      <h2>Parámetros de tráfico &amp; clima</h2>
-
-      <label for="sector">Sector / nodo vial</label>
-      <select id="sector"></select>
-      <p id="sectorDesc" class="muted small"></p>
-
-      <label for="flujo">Flujo vehicular: <b id="flujoVal">2850</b> veh/h</label>
-      <input type="range" id="flujo" min="300" max="4000" step="50" value="2850" />
-
-      <div class="row">
-        <div>
-          <label for="clima">Clima</label>
-          <select id="clima">
-            <option value="despejado">☀️ Despejado</option>
-            <option value="lluvia_ligera">🌧️ Lluvia ligera</option>
-            <option value="lluvia_torrencial" selected>⛈️ Lluvia torrencial</option>
-            <option value="granizada">🧊 Granizada</option>
-            <option value="neblina">🌫️ Neblina densa</option>
-          </select>
-        </div>
-        <div>
-          <label for="calzada">Calzada</label>
-          <select id="calzada">
-            <option value="seca">Seca</option>
-            <option value="humeda">Húmeda</option>
-            <option value="encharcada" selected>Encharcada</option>
-            <option value="resbaladiza_con_baches">Resbaladiza/baches</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="row">
-        <div>
-          <label for="hora">Hora: <b id="horaVal">18</b>:00</label>
-          <input type="range" id="hora" min="0" max="23" step="1" value="18" />
-        </div>
-        <div>
-          <label for="velocidad">Velocidad: <b id="velVal">45</b> km/h</label>
-          <input type="range" id="velocidad" min="10" max="100" step="5" value="45" />
-        </div>
-      </div>
-
-      <label for="dia">Día de la semana</label>
-      <select id="dia">
-        <option value="0">Lunes</option><option value="1">Martes</option>
-        <option value="2">Miércoles</option><option value="3">Jueves</option>
-        <option value="4">Viernes</option><option value="5" selected>Sábado</option>
-        <option value="6">Domingo</option>
-      </select>
-
-      <button id="btnPredecir" class="btn-primary">Ejecutar predicción Transformer</button>
-    </section>
-
-    <section id="resultado" class="card result hidden">
+    <!-- ===== Resultado (auto, arriba para el conductor) ===== -->
+    <section id="resultado" class="card result">
       <div class="result-head">
         <div>
-          <p class="muted small">Probabilidad de siniestro</p>
+          <p class="muted small">Riesgo de siniestro ahora</p>
           <p id="prob" class="prob">—</p>
         </div>
-        <div id="badge" class="badge">—</div>
+        <div id="badge" class="badge">Calculando…</div>
       </div>
-
+      <div class="risk-track"><div id="riskFill" class="risk-fill"></div></div>
       <p class="muted small">Severidad estimada</p>
       <div id="sevBars" class="bars"></div>
-
       <div class="metrics">
         <div><span id="conteo">—</span><small>accidentes estimados</small></div>
-        <div><span id="latms">—</span><small>ms inferencia</small></div>
+        <div><span id="updated">—</span><small>actualizado</small></div>
       </div>
-
       <details>
-        <summary>Mapa de atención (decoder → ventana t-3…t)</summary>
+        <summary>Mapa de atención del modelo</summary>
         <div id="heatmap" class="heatmap"></div>
         <p class="muted small">Extractor congelado: la atención es ilustrativa del mecanismo.</p>
       </details>
     </section>
 
+    <!-- ===== Mapa ===== -->
+    <section class="card map-card">
+      <div id="map"></div>
+      <button id="btnUbicar" class="fab" title="Centrar en mi ubicación" aria-label="Centrar en mi ubicación">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
+      </button>
+    </section>
+
+    <!-- ===== Sector más cercano ===== -->
+    <section id="nearestBox" class="card nearest hidden">
+      <div>
+        <p class="muted small">Sector vial más cercano</p>
+        <p id="nearestName" class="nearest-name">—</p>
+      </div>
+      <div class="nearest-right">
+        <span id="nearestDist" class="nearest-dist">—</span>
+        <button id="btnUsarCercano" class="mini-btn">Usar</button>
+      </div>
+    </section>
+
+    <!-- ===== Parámetros ===== -->
+    <section class="card">
+      <h2>Condiciones de la vía</h2>
+
+      <label for="sector">Sector / nodo vial</label>
+      <select id="sector" class="big-select"></select>
+      <p id="sectorDesc" class="muted small"></p>
+
+      <div class="field">
+        <div class="field-label">
+          <label for="flujo">Flujo vehicular</label>
+          <button class="help-dot" type="button" data-help="flujo" aria-label="Ayuda sobre flujo vehicular">?</button>
+          <span class="field-val"><b id="flujoVal">2850</b> veh/h</span>
+        </div>
+        <input type="range" id="flujo" min="300" max="4000" step="50" value="2850" />
+        <p id="helpFlujo" class="help-text hidden">Cantidad estimada de vehículos por hora en el tramo. Si no la sabes, deja el valor sugerido del sector: bajo (≈500), moderado (≈2200), congestión (≈4000).</p>
+      </div>
+
+      <div class="field">
+        <label>Clima actual</label>
+        <div id="climaGroup" class="chip-group" role="group" aria-label="Clima">
+          <button type="button" class="chip-opt" data-value="despejado" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <span>Despejado</span>
+          </button>
+          <button type="button" class="chip-opt" data-value="lluvia_ligera" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16a4 4 0 0 1 .4-8A5 5 0 0 1 17 8.5 3.5 3.5 0 0 1 17 16H7Z"/><path d="M9 19v1M13 19v1"/></svg>
+            <span>Lluvia leve</span>
+          </button>
+          <button type="button" class="chip-opt" data-value="lluvia_torrencial" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15a4 4 0 0 1 .4-8A5 5 0 0 1 17 7.5 3.5 3.5 0 0 1 17 15H7Z"/><path d="m12 13-2 4h3l-2 4"/></svg>
+            <span>Torrencial</span>
+          </button>
+          <button type="button" class="chip-opt" data-value="granizada" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15a4 4 0 0 1 .4-8A5 5 0 0 1 17 7.5 3.5 3.5 0 0 1 17 15H7Z"/><circle cx="9" cy="19" r="1"/><circle cx="13" cy="20" r="1"/><circle cx="16" cy="18" r="1"/></svg>
+            <span>Granizo</span>
+          </button>
+          <button type="button" class="chip-opt" data-value="neblina" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12M6 13h14M4 17h10"/></svg>
+            <span>Neblina</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          <label>Estado del pavimento</label>
+          <button class="help-dot" type="button" data-help="pavimento" aria-label="Ayuda sobre estado del pavimento">?</button>
+        </div>
+        <p id="helpPavimento" class="help-text hidden">Condición de la superficie de la vía (agarre de las llantas): seca, mojada, con charcos o deteriorada.</p>
+        <div id="pavimentoGroup" class="chip-group" role="group" aria-label="Estado del pavimento">
+          <button type="button" class="chip-opt" data-value="seca" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 8 4M20 20 16 4M12 7v2M12 13v2M12 18v1"/></svg>
+            <span>Seca</span>
+          </button>
+          <button type="button" class="chip-opt" data-value="humeda" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s5 6 5 10a5 5 0 0 1-10 0c0-4 5-10 5-10Z"/></svg>
+            <span>Húmeda</span>
+          </button>
+          <button type="button" class="chip-opt" data-value="encharcada" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3s3 4 3 6a3 3 0 0 1-6 0c0-2 3-6 3-6Z"/><path d="M3 18c2 0 2 1 4.5 1s2.5-1 4.5-1 2.5 1 4.5 1 2.5-1 4.5-1"/></svg>
+            <span>Charcos</span>
+          </button>
+          <button type="button" class="chip-opt" data-value="resbaladiza_con_baches" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
+            <span>Deteriorada</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          <label>Velocidad</label>
+          <button class="help-dot" type="button" data-help="vel" aria-label="Ayuda sobre velocidad">?</button>
+          <span class="field-val"><b id="velVal">45</b> km/h <span id="velBadge" class="badge-gps hidden">GPS</span></span>
+        </div>
+        <p id="helpVel" class="help-text hidden">Se toma automáticamente de tu GPS mientras conduces. Desactiva «Auto» para ajustarla a mano (ej. velocidad típica del tramo).</p>
+        <label class="switch-row">
+          <input type="checkbox" id="velAuto" checked />
+          <span>Auto (GPS)</span>
+        </label>
+        <input type="range" id="velocidad" min="10" max="120" step="5" value="45" disabled />
+      </div>
+    </section>
+
     <footer class="foot">
-      <p>Grupo Piolines · UAC EPIS · SIS070 IA — Modelo en Python puro portado a JS, 100% offline.</p>
+      <p>Grupo Piolines · UAC EPIS · Transformer on-device (offline)</p>
     </footer>
   </main>
 
