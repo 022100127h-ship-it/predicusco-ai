@@ -11,6 +11,7 @@
 ## 🌐 Enlaces Oficiales del Proyecto
 * **Repositorio en GitHub:** https://github.com/Luchi-Marita/prediccion-siniestros-cusco-transformer
 * **Aplicación Desplegada (GitHub Pages):** https://luchi-marita.github.io/prediccion-siniestros-cusco-transformer/
+* **Reunion MEET:** [meet.google.com/npr-tmug-uho](https://meet.google.com/npr-tmug-uho)
 
 ---
 
@@ -159,5 +160,3 @@ Acceder a: `http://localhost:8000/`
 * **Mitigación de Sesgos (Criterio AG-C063):** Se analiza el subregistro en vías periféricas y rurales de la región Cusco (ej. Ccorca, Poroy) respecto a las arterias de alto patrullaje policial.
 * **Alineamiento con los ODS:** Contribuye activamente al **ODS 3 (Salud y Bienestar - Meta 3.6)** y al **ODS 11 (Ciudades y Comunidades Sostenibles - Meta 11.2)**.
 
-Reunion Meet
-meet.google.com/npr-tmug-uho
