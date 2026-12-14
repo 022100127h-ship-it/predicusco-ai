@@ -158,3 +158,6 @@ Acceder a: `http://localhost:8000/`
 * **Protección de Datos Personales (Ley N° 29733):** El sistema opera con métricas de flujo e indicadores meteorológicos agregados y completamente anonimizados, sin procesar placas vehiculares ni identificadores personales.
 * **Mitigación de Sesgos (Criterio AG-C063):** Se analiza el subregistro en vías periféricas y rurales de la región Cusco (ej. Ccorca, Poroy) respecto a las arterias de alto patrullaje policial.
 * **Alineamiento con los ODS:** Contribuye activamente al **ODS 3 (Salud y Bienestar - Meta 3.6)** y al **ODS 11 (Ciudades y Comunidades Sostenibles - Meta 11.2)**.
+
+Reunion Meet
+meet.google.com/npr-tmug-uho
